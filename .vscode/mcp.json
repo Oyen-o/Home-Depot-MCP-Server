@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "home-depot-mcp-server": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["build/index.js"]
+    }
+  }
+}
