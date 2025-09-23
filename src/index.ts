@@ -6,9 +6,6 @@ import { z } from "zod";
 import { CountryOptions, HdSortOptions, SearchParameters } from "./models/models.js";
 import { getJson }  from "serpapi";
 
-// Home Depot API configuration
-const HOME_DEPOT_API_BASE = "https://serpapi.com/searches.json";
-const USER_AGENT = "home-depot-mcp-server/1.0";
 // Create server instance
 const server = new McpServer({
     name: "home-depot-mcp-server",
