@@ -3,75 +3,70 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { HomeDepotSearchResponse } from "./models/models.js";
+import { CountryOptions, HdSortOptions, SearchParameters } from "./models/models.js";
+import { getJson }  from "serpapi";
 
 // Home Depot API configuration
-const HOME_DEPOT_API_BASE = "https://serpapi.com/searches.json?engine=home_depot";
+const HOME_DEPOT_API_BASE = "https://serpapi.com/searches.json";
 const USER_AGENT = "home-depot-mcp-server/1.0";
-
 // Create server instance
 const server = new McpServer({
-  name: "home-depot-mcp-server",
-  version: "1.0.0",
-  capabilities: {
-    resources: {},
-    tools: {},
-  },
+    name: "home-depot-mcp-server",
+    version: "1.0.0",
+    capabilities: {
+        tools: {},
+    },
 });
-
 // Helper function for making Home Depot API requests
-async function makeHomeDepotRequest<T>(endpoint: string): Promise<HomeDepotSearchResponse | null> {
-  try {
-    const headers = {
-      "User-Agent": USER_AGENT,
-      "Accept": "application/json",
-    };
+async function makeHomeDepotRequest(params: SearchParameters): Promise<any> {
+    try {
 
-    const response = await fetch(`${HOME_DEPOT_API_BASE},${endpoint}`, { headers });
-    
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      const response =  getJson({...params},(e:any)=>{
+        if (e) {
+          console.error('Error fetching from Home Depot API:', e);
+        }
+      });
+      if (!response) {
+          throw new Error(`Failed to fetch data from Home Depot API`);
+      }
+      console.error('API Response:', response);
+      return response;
     }
-
-    return await response.json();
-  } catch (error) {
-    console.error(`Home Depot API request failed: ${error}`);
-    return null;
-  }
+    catch (error) {
+        console.error(`Home Depot API request failed: ${error}`);
+        return null;
+    }
 }
 
 // Search for products at Home Depot
-server.tool(
-  "search_products",
-  "Search for products at Home Depot",
-  {
+server.tool("search_products", "Search for products at Home Depot", {
     q: z.string().describe("Search query for products"),
+    api_key: z.string().describe("SerpAPI API key"),
     store_id: z.string().optional().describe("Product category to filter by"),
-    location: z.string().optional().describe("Store location or ZIP code"),
+    delivery_zip: z.string().optional().describe("Store location or ZIP code"),
     country: z.enum(['us', 'ca']).default('us').describe("Country code (us or ca)"),
     hd_sort: z.enum(['best_seller', 'top_rated', 'new_arrival', 'price_low_to_high', 'price_high_to_low']).default("top_rated").optional().describe("Sort order for results"),
-  },
-
-  async ({ q: query, store_id, country, hd_sort }) => {
+}, async ({ q, store_id, delivery_zip, country, hd_sort, api_key }) => {
     try {
-      // Note: This is a simplified example. Real Home Depot API integration would require
-      // proper API keys and endpoints
-      const searchParams = new URLSearchParams({
-        keyword: query,
-        ...(store_id && { storeId: store_id }),
-        ...(country && { country }),
-        ...(hd_sort && { hd_sort }),
-      });
+      const params: Partial<SearchParameters> = {
+          engine: 'home_depot',
+          api_key: api_key,
+          q: q,
+          country: country as CountryOptions,
+      }
+      if (delivery_zip) params.delivery_zip = delivery_zip;
+      if (store_id) params.store_id = store_id;
+      if (hd_sort) params.hd_sort = hd_sort as HdSortOptions
 
-      const endpoint = `${searchParams.toString()}`;
-      const results = await makeHomeDepotRequest(endpoint);
+
+      const results = await makeHomeDepotRequest(params as SearchParameters);
       console.error('Results:', results);
       if (!results) {
         return {
           content: [
             {
               type: "text",
-              text: `No products found for "${query}". Please try a different search term.`,
+              text: `No products found for "${q}". Please try a different search term.`,
             },
           ],
         };
@@ -81,7 +76,7 @@ server.tool(
         content: [
           {
             type: "text",
-            text: `Found products for "${query}": ${JSON.stringify(results, null, 2)}`,
+            text: `Found products for "${q}": ${JSON.stringify(results, null, 2)}`,
           },
         ],
       };
