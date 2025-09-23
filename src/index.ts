@@ -6,9 +6,6 @@ import { z } from "zod";
 import { CountryOptions, HdSortOptions, SearchParameters } from "./models/models.js";
 import { getJson }  from "serpapi";
 
-// Home Depot API configuration
-const HOME_DEPOT_API_BASE = "https://serpapi.com/searches.json";
-const USER_AGENT = "home-depot-mcp-server/1.0";
 // Create server instance
 const server = new McpServer({
     name: "home-depot-mcp-server",
@@ -42,7 +39,7 @@ async function makeHomeDepotRequest(params: SearchParameters): Promise<any> {
 server.tool("search_products", "Search for products at Home Depot", {
     q: z.string().describe("Search query for products"),
     api_key: z.string().describe("SerpAPI API key"),
-    store_id: z.string().optional().describe("Product category to filter by"),
+    store_id: z.string().optional().describe("Filter the products by the specific store only"),
     delivery_zip: z.string().optional().describe("Store location or ZIP code"),
     country: z.enum(['us', 'ca']).default('us').describe("Country code (us or ca)"),
     hd_sort: z.enum(['best_seller', 'top_rated', 'new_arrival', 'price_low_to_high', 'price_high_to_low']).default("top_rated").optional().describe("Sort order for results"),
