@@ -10,14 +10,23 @@
   "scripts": {
     "build": "tsc && chmod 755 build/index.js",
     "start": "node build/index.js",
+    "start:inspect": "npx @modelcontextprotocol/inspector npm run start",
     "dev": "npm run build && npm start",
     "test": "echo \"Error: no test specified\" && exit 1"
+
   },
-  "keywords": ["mcp", "home-depot", "model-context-protocol"],
+  "keywords": [
+    "mcp",
+    "home-depot",
+    "model-context-protocol"
+  ],
   "author": "Francis Oyeniyi",
   "license": "ISC",
-  "files": ["build"],
+  "files": [
+    "build"
+  ],
   "dependencies": {
+    "@modelcontextprotocol/inspector": "^0.16.8",
     "@modelcontextprotocol/sdk": "^1.18.1",
     "@types/node": "^24.5.2",
     "typescript": "^5.9.2",
