@@ -1,4 +1,4 @@
-# Eample Useage
+# Example Useage
 
 ## Prompt - Claude Sonnet 4
 
