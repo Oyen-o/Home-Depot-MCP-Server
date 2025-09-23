@@ -6,7 +6,8 @@ This project was generated with GitHub Copilot.
 
 This Node.js project uses TypeScript to deploy a local MCP (Multi-Channel Platform) server. It is integrated with Serpapi and provides a single MCP tool for product search.
 
-You will need to supply your own api key.
+You will need to supply your own api key. From https://serpapi.com/home-depot-search-api
+
 
 ## Features
 
@@ -35,3 +36,4 @@ You will need to supply your own api key.
 
 - The project currently includes only the product search tool.
 - Ensure you have Node.js and npm installed.
+
