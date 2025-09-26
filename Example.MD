@@ -1,14 +1,14 @@
-# Example Useage
+# Example Usage
 
 ## Prompt - Claude Sonnet 4
 
-1. I want to build a play pen for my son. Hes about 5 so a 5ft by 5ft sand pit should be good. I only want the sand to come up to his knees, searchh home depot for the materials i need for this project based on dimentions i provided and the amount is available make sure it in stock in my zip code 85339.
+1. I want to build a playpen for my son. He's about 5, so a 5ft by 5ft sand pit should be good. I only want the sand to come up to his knees. Search Home Depot for the materials I need for this project based on the dimensions I provided, and check if the amount is available and in stock in my zip code 85339.
 
-2. Make a list of the items i need with the price and product ratings.
+2. Make a list of the items I need with the price and product ratings.
 
 3. Ask for the api key for the tool you will be using.
 
-## Example Pay load
+## Example Payload
 
 ```
 [{
@@ -84,3 +84,4 @@ Based on my Home Depot searches, here's everything you'll need for your son's 5f
 * ✅ Landscape Staples - $6.98
 
 All items are available at your Laveen Home Depot (Store #0447) with good ratings and availability!
+
